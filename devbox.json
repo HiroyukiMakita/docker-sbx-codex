@@ -69,7 +69,7 @@
       "echo '=== 共通の初期化フックを完了 ==='"
     ],
     "scripts": {
-      "lefthook_init": [
+      "init-lefthook": [
         "lefthook install"
       ],
       "ccusage-codex": [
