@@ -1,0 +1,8 @@
+# 既定のルールをそのまま使う
+[extend]
+useDefault = true
+
+# 除外設定
+[[allowlists]]
+description = "エージェント Skills [oracle/skills/db](https://github.com/oracle/skills)"
+paths = ['''^\.agents/skills/db/''']
