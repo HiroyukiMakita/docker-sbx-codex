@@ -29,3 +29,14 @@ args = [
     "--open-web-dashboard",
     "false"
 ]
+
+# @docker-sbx-codex は marketplace.json に定義した name（カタログ名）を指す
+
+[plugins."superpowers@docker-sbx-codex"]
+enabled = true
+
+[plugins."ponytail@docker-sbx-codex"]
+enabled = true
+
+[plugins."i-have-adhd@docker-sbx-codex"]
+enabled = true

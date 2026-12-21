@@ -14,10 +14,9 @@ host_hooks_dir="$DEVBOX_PROJECT_ROOT/shell/devbox_hooks/host_hooks"
 # GHCR の設定
 "$host_hooks_dir/setup_ghcr_host.sh"
 
-# ${SANDBOX_NAME} という名前の sbx 環境が存在するか確認、なければ sbxenv.yaml から作成する（起動はしない）
-# wsl 側で編集した内容がサンドボックス内の同ファイルで反映されない現象が起きたので、DOCKER_SANDBOXES_ENABLE_VIRTIOFS_CACHE を無効にしてみる
-# https://docs.docker.com/ai/sandboxes/troubleshooting/#filesystem-operations-are-slow-in-large-repositories
-if ! sbx ls | grep -Fq -- "$SANDBOX_NAME"; then
+# 一覧取得の失敗を「未作成」と誤判定しないよう、名前の取得と完全一致の判定を分ける。
+sandbox_names=$(sbx ls -q) || exit 1
+if ! grep -Fxq -- "$SANDBOX_NAME" <<< "$sandbox_names"; then
   (
     # sbxenv.yaml が宣言している引数名を取得する
     arg_names=$(yq -r '(.args // {}) | keys | .[]' sbxenv.yaml) || exit 1
@@ -32,6 +31,9 @@ if ! sbx ls | grep -Fq -- "$SANDBOX_NAME"; then
       fi
     done <<< "$arg_names"
 
+    # WSL 側で編集した内容がサンドボックス内の同ファイルで反映されない現象が起きたので、
+    # WSL 側の編集をサンドボックス内に反映するため、VirtioFS のキャッシュ設定（DOCKER_SANDBOXES_ENABLE_VIRTIOFS_CACHE）を無効にする。
+    # https://docs.docker.com/ai/sandboxes/troubleshooting/#filesystem-operations-are-slow-in-large-repositories
     DOCKER_SANDBOXES_ENABLE_VIRTIOFS_CACHE=0 \
     DOCKER_SANDBOXES_DOCKER_SIZE=${DOCKER_SANDBOXES_DOCKER_SIZE:-30g} \
     sbx env create \

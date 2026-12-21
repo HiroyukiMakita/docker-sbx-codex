@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 
 
-# devbox 実行時、サンドボックス環境で実行したい処理をここに記述する
-
-if [ -f "$DEVBOX_PROJECT_ROOT/shell/devbox_hooks/sbx_hooks/setup_codex_plugins.sh" ]; then
-  "$DEVBOX_PROJECT_ROOT/shell/devbox_hooks/sbx_hooks/setup_codex_plugins.sh" || echo 'Codex プラグインの初期化に失敗しました。' >&2
+# カタログがなければセットアップ側でスキップする。導入に失敗した場合はシェルを開かない。
+if ! "$DEVBOX_PROJECT_ROOT/shell/devbox_hooks/sbx_hooks/setup_codex_plugins.sh"; then
+  echo 'Codex プラグインの初期化に失敗したため、起動を中止します。' >&2
+  exit 1
 fi
-uv sync
+
+# Python の依存関係は従来どおり、同期に失敗してもシェルから修復できるようにする。
+uv sync || echo 'Python の依存関係の同期に失敗しました。' >&2

@@ -12,19 +12,3 @@ if ! sbx secret ls --sandbox "$SANDBOX_NAME" --quiet | grep -Fxq -- "github"; th
     --sandbox "$SANDBOX_NAME" \
     --command 'gh auth token'
 fi
-
-# # sbx secret に copilot 認証情報がない場合に設定する
-# if ! sbx secret ls --sandbox "$SANDBOX_NAME" --quiet | grep -Fxq -- "copilot"; then
-#   echo "Copilot 認証情報が設定されていません。設定します。"
-#   sbx secret set copilot \
-#     --sandbox "$SANDBOX_NAME" \
-#     --command 'gh auth token'
-# fi
-
-# # sbx secret に github-copilot 認証情報がない場合に設定する
-# if ! sbx secret ls --sandbox "$SANDBOX_NAME" --quiet | grep -Fxq -- "github-copilot"; then
-#   echo "GitHub Copilot 認証情報が設定されていません。設定します。"
-#   sbx secret set github-copilot \
-#     --sandbox "$SANDBOX_NAME" \
-#     --command 'gh auth token'
-# fi
