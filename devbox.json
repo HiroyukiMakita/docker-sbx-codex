@@ -1,0 +1,83 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.22.0/.schema/devbox.schema.json",
+  "packages": [
+    "lefthook@2.2.2",
+    "betterleaks@1.9.0",
+    "keychain@3.0.4",
+    "gh@2.103.3",
+    "context7-mcp@4.4.4",
+    "skills@1.7.4",
+    "playwright-test@1.64.1",
+    "github:NixOS/nixpkgs/d357a2b54f0b6dc4aeb4e993190a52cf151b6f24#ccusage",
+    "oracle-instantclient@latest",
+    "uv@0.13.5",
+    "docker-sbx@0.50.1"
+  ],
+  "env": {
+    "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1"
+  },
+  "shell": {
+    "init_hook": [
+      "# 初期化フックをスルーする場合はここで抜ける",
+      "IS_SKIP_INIT=${IS_SKIP_INIT:-}",
+      "if [ \"$IS_SKIP_INIT\" = \"1\" ]; then",
+      "  return 0",
+      "fi",
+      "##############################################################################################################",
+      "# ホスト側で実行したい処理",
+      "##############################################################################################################",
+      "if [ \"$IN_SANDBOX\" != \"1\" ]; then",
+      "  echo '=== ホスト側の初期化フックを実行中 ==='",
+      "",
+      "  # \"$DEVBOX_PROJECT_ROOT/.env\" の存在確認",
+      "  if [ ! -f \"$DEVBOX_PROJECT_ROOT/.env\" ]; then",
+      "    echo \"$DEVBOX_PROJECT_ROOT/.env が存在しません。作成してください。\"",
+      "    exit 1",
+      "  fi",
+      "  # .env ファイルを読み込む",
+      "  set -a",
+      "  . \"$DEVBOX_PROJECT_ROOT/.env\"",
+      "  set +a",
+      "",
+      "  # SSH 鍵を読み込む",
+      "  if keychain_env=$(SSH_ASKPASS_REQUIRE=never keychain add --eval \"$GIT_SSH_PRIVATE_KEY\" </dev/tty); then",
+      "    eval \"$keychain_env\"",
+      "    unset keychain_env",
+      "  else",
+      "    unset keychain_env",
+      "    echo 'SSH 鍵の読み込みに失敗しました。初期化を中断します。' >&2",
+      "    exit 1",
+      "  fi",
+      "  \"$DEVBOX_PROJECT_ROOT/shell/devbox_hooks/host_hooks.sh\" || echo 'ホスト側の初期化に失敗しました。' >&2",
+      "  echo '=== ホスト側の初期化フックを完了 ==='",
+      "fi",
+      "##############################################################################################################",
+      "# サンドボックス側で実行したい処理",
+      "##############################################################################################################",
+      "if [ \"$IN_SANDBOX\" = \"1\" ]; then",
+      "  echo '=== サンドボックス側の初期化フックを実行中 ==='",
+      "  \"$DEVBOX_PROJECT_ROOT/shell/devbox_hooks/sbx_hooks.sh\" || echo 'サンドボックス側の初期化に失敗しました。' >&2",
+      "  echo '=== サンドボックス側の初期化フックを完了 ==='",
+      "fi",
+      "##############################################################################################################",
+      "# 共通で実行したい処理",
+      "##############################################################################################################",
+      "echo '=== 共通の初期化フックを実行中 ==='",
+      "export CODEX_HOME=$DEVBOX_PROJECT_ROOT/.codex",
+      "# 古い Nix のガベージコレクションを実行する（EXIT 時、バックグラウンドで実行）",
+      "trap 'nix-store --gc > /dev/null 2>&1 &' EXIT",
+      "echo '=== 共通の初期化フックを完了 ==='"
+    ],
+    "scripts": {
+      "lefthook_init": [
+        "lefthook install"
+      ],
+      "ccusage-codex": [
+        "sbx exec \"$SANDBOX_NAME\" devbox run -- ccusage codex \"$@\""
+      ],
+      "exec-sbx": [
+        "sbx exec -it \"$SANDBOX_NAME\" devbox shell"
+      ]
+    }
+  }
+}
