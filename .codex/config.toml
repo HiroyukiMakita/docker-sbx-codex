@@ -5,6 +5,9 @@ approval_policy = "on-request"
 # 承認者：承認を自動レビューエージェントが担当する
 approvals_reviewer = "auto_review"
 
+# 検索・取得を TinyFish 経路に限定するため、デフォルトの検索ツールを無効化する
+web_search = "disabled"
+
 # MCP サーバーの設定
 [mcp_servers.context7]
 command = "context7-mcp"
