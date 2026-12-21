@@ -256,50 +256,6 @@
         }
       }
     },
-    "oracle-instantclient@latest": {
-      "last_modified": "2026-12-17T07:46:21Z",
-      "resolved": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#oracle-instantclient",
-      "source": "devbox-search",
-      "version": "23.26.3.0.0",
-      "systems": {
-        "aarch64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/dacy0dqsrsd2nci26268cpz4dmdg4kbr-oracle-instantclient-23.26.3.0.0",
-              "default": true
-            },
-            {
-              "name": "dev",
-              "path": "/nix/store/hlijsxkq0isridmy1li2012rpppa5nrk-oracle-instantclient-23.26.3.0.0-dev"
-            },
-            {
-              "name": "lib",
-              "path": "/nix/store/z8450kb600pjdza8fa7qzpx81v0svkk8-oracle-instantclient-23.26.3.0.0-lib"
-            }
-          ],
-          "store_path": "/nix/store/dacy0dqsrsd2nci26268cpz4dmdg4kbr-oracle-instantclient-23.26.3.0.0"
-        },
-        "x86_64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/djqj5n62r1r3l1h6h9y0h1f92v8v3ffq-oracle-instantclient-23.26.3.0.0",
-              "default": true
-            },
-            {
-              "name": "dev",
-              "path": "/nix/store/r2b9vcil54n851ggs0l1z625my503s7x-oracle-instantclient-23.26.3.0.0-dev"
-            },
-            {
-              "name": "lib",
-              "path": "/nix/store/76v19s9vhy3bj35i3k5hn9sidf6hws24-oracle-instantclient-23.26.3.0.0-lib"
-            }
-          ],
-          "store_path": "/nix/store/djqj5n62r1r3l1h6h9y0h1f92v8v3ffq-oracle-instantclient-23.26.3.0.0"
-        }
-      }
-    },
     "playwright-test@1.64.1": {
       "last_modified": "2026-12-16T05:53:40Z",
       "resolved": "github:NixOS/nixpkgs/dab4bb3309c761dbe4c8fec6626053983fe8159c#playwright-test",
