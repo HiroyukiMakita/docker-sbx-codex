@@ -1,20 +1,17 @@
 {
   "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.22.0/.schema/devbox.schema.json",
   "packages": [
-    "lefthook@2.2.2",
-    "betterleaks@1.9.0",
+    "lefthook@2.3.3",
+    "ccusage@20.0.48",
+    "betterleaks@1.10.1",
     "keychain@3.0.4",
-    "gh@2.103.3",
-    "context7-mcp@4.4.4",
-    "skills@1.7.4",
-    "playwright-test@1.64.1",
-    "github:NixOS/nixpkgs/d357a2b54f0b6dc4aeb4e993190a52cf151b6f24#ccusage",
-    "uv@0.13.5",
-    "docker-sbx@0.50.1"
+    "gh@2.108.0",
+    "context7-mcp@4.9.4",
+    "skills@1.11.0",
+    "uv@0.13.13",
+    "docker-sbx@0.56.0",
+    "yq@3.4.3"
   ],
-  "env": {
-    "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1"
-  },
   "shell": {
     "init_hook": [
       "# 初期化フックをスルーする場合はここで抜ける",
@@ -47,6 +44,18 @@
       "    echo 'SSH 鍵の読み込みに失敗しました。初期化を中断します。' >&2",
       "    exit 1",
       "  fi",
+      "",
+      "# OS の認証情報保管庫がロック中なら解除する（SSH の keychain とは別）",
+      "  if ! bash \"$DEVBOX_PROJECT_ROOT/shell/devbox_hooks/host_hooks/unlock_keyring.sh\"; then",
+      "    exit 1",
+      "  fi",
+      "",
+      "  if ! sbx ls >/dev/null; then",
+      "    [ -t 0 ] && [ -t 1 ] || exit 1",
+      "    sbx login || exit 1",
+      "    sbx ls >/dev/null || exit 1",
+      "  fi",
+      "",
       "  \"$DEVBOX_PROJECT_ROOT/shell/devbox_hooks/host_hooks.sh\" || echo 'ホスト側の初期化に失敗しました。' >&2",
       "  echo '=== ホスト側の初期化フックを完了 ==='",
       "fi",
@@ -62,7 +71,6 @@
       "# 共通で実行したい処理",
       "##############################################################################################################",
       "echo '=== 共通の初期化フックを実行中 ==='",
-      "export CODEX_HOME=$DEVBOX_PROJECT_ROOT/.codex",
       "# 古い Nix のガベージコレクションを実行する（EXIT 時、バックグラウンドで実行）",
       "trap 'nix-store --gc > /dev/null 2>&1 &' EXIT",
       "echo '=== 共通の初期化フックを完了 ==='"

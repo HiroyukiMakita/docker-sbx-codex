@@ -1,0 +1,31 @@
+# 操作範囲：ワークスペース内のファイルに限定
+default_permissions = ":workspace"
+# 承認ポリシー：変更はリクエストに基づき承認される必要がある
+approval_policy = "on-request"
+# 承認者：承認を自動レビューエージェントが担当する
+approvals_reviewer = "auto_review"
+
+# MCP サーバーの設定
+[mcp_servers.context7]
+command = "context7-mcp"
+# Docker Sandboxes がプレースホルダーを実キーに置換するためには、
+# 対象ホストへのリクエストが認証情報を注入できるフォワードプロキシを通る必要があるため、これらの環境変数を設定する必要がある
+env_vars = ["HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "NODE_EXTRA_CA_CERTS"]
+
+[mcp_servers.context7.env]
+CONTEXT7_API_KEY = "sbx-context7-placeholder"
+
+[mcp_servers.serena]
+startup_timeout_sec = 60
+command = "uv"
+args = [
+    "run",
+    "--locked",
+    "serena",
+    "start-mcp-server",
+    "--context",
+    "ide",
+    "--project-from-cwd",
+    "--open-web-dashboard",
+    "false"
+]

@@ -1,0 +1,62 @@
+# サンドボックス環境設定ファイル
+# @see https://docs.docker.com/sandboxes-cli/configuration/environment-files/
+schemaVersion: "1"
+
+args:
+  SBX_IMAGE_NAME:
+    required: true
+  CODEX_SESSION_STORE:
+    required: true
+  SBX_HTTP_PORT:
+    required: true
+  SBX_HTTPS_PORT:
+    required: true
+
+# サンドボックス名は sbx create の引数で指定するため、ここでは指定しない
+# name: ${{ env.args.SANDBOX_NAME }}
+
+# ビルド済みの Docker イメージを使用してサンドボックス環境を構築する指定
+sandboxOptions:
+  template: "${{ env.args.SBX_IMAGE_NAME }}"
+  # sbx image をロードする際のポリシーを指定（never は常にローカルのイメージを使用、missing はローカルに存在しない場合のみロード）
+  pullPolicy: missing
+
+# codex エージェントを使用する
+agent: codex
+
+# この設定ファイルがあるディレクトリをワークスペースとして使用する
+workspace: ./
+
+# 追加のワークスペースを指定する場合はここに記述する
+additionalWorkspaces:
+  # # hoge ディレクトリを読み取り専用で追加する場合
+  # - path: ./hoge
+  #   readOnly: true
+  # # read-only の hoge ディレクトリのうち、fuga/cache は書き込み可能にするとかもできる
+  # - path: ./hoge/fuga/cache
+  #   readOnly: false
+
+kits:
+  - docker.io/sbx/github-ssh:latest
+  - docker.io/sbx/codex-sessions:1.0.0
+  - ./sbx-kits/network-policy
+
+# ホスト側のディレクトリをサンドボックス内にマウント
+mounts:
+  # プロジェクト専用のホスト側履歴ディレクトリを、codex-sessions キットが使うパスにマウント
+  /home/agent/codex-history: ${{ env.args.CODEX_SESSION_STORE }}
+
+env:
+  # サンドボックス環境であることを示すフラグ
+  IN_SANDBOX: "1"
+
+ports:
+  # サンドボックス内で立てた HTTP および HTTPS サーバーにホストからアクセスする場合こんな感じ
+  - sandbox: 80
+    host: ${{ env.args.SBX_HTTP_PORT }}
+    protocol: tcp
+    hostIP: 0.0.0.0
+  - sandbox: 443
+    host: ${{ env.args.SBX_HTTPS_PORT }}
+    protocol: tcp
+    hostIP: 0.0.0.0

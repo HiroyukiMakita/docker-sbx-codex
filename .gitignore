@@ -1,7 +1,4 @@
 .env
 
 # Codex 永続化用
-.codex/
-
-# Playwright CLI output (認証情報を含む可能性があります)
-.playwright-cli/
+.codex/session-store

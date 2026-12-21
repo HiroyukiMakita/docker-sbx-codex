@@ -1,0 +1,10 @@
+[project]
+name = "docker_sbx_codex"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "serena-agent>=2.1.0",
+]

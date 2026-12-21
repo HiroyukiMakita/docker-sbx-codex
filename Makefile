@@ -61,8 +61,11 @@ install-skills:
 # 日常的に利用するターゲット
 ##############################################################################################################################
 
+# lefthook の初期化
 init-lefthook:
 	@IS_SKIP_INIT=1 devbox run init-lefthook
 
+# サンドボックスを起動（サンドボックスがなければ作成）して入り、devbox shell を起動する
 exec-sbx:
+	@mkdir -p "$(CODEX_SESSION_STORE)"
 	@devbox run exec-sbx
