@@ -43,3 +43,10 @@ enabled = true
 
 [plugins."i-have-adhd@docker-sbx-codex"]
 enabled = true
+
+[mcp_servers.mcp-gateway]
+enabled_tools = [
+    # TinyFish
+    "fetch_content",
+    "search"
+]
