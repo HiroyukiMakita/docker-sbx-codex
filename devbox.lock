@@ -115,44 +115,6 @@
         }
       }
     },
-    "docker-sbx@0.56.0": {
-      "last_modified": "2026-12-17T07:46:21Z",
-      "resolved": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#docker-sbx",
-      "source": "devbox-search",
-      "version": "0.56.0",
-      "systems": {
-        "aarch64-darwin": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/in8l241jp6acnrq0wgfanwnmqqsnxf6i-docker-sbx-0.56.0",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/in8l241jp6acnrq0wgfanwnmqqsnxf6i-docker-sbx-0.56.0"
-        },
-        "aarch64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/lig5kfwlvx15ckfzspzd0gmifcp3sxfx-docker-sbx-0.56.0",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/lig5kfwlvx15ckfzspzd0gmifcp3sxfx-docker-sbx-0.56.0"
-        },
-        "x86_64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/7dk3vsjdq3ay4xsdf0lx6gb3hjw9kvmm-docker-sbx-0.56.0",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/7dk3vsjdq3ay4xsdf0lx6gb3hjw9kvmm-docker-sbx-0.56.0"
-        }
-      }
-    },
     "gh@2.108.0": {
       "last_modified": "2026-12-17T07:46:21Z",
       "resolved": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#gh",
