@@ -40,6 +40,24 @@ if ! grep -Fxq -- "$SANDBOX_NAME" <<< "$sandbox_names"; then
       --name "$SANDBOX_NAME" \
       --env-args-file "$args_file"
   )
+else
+  # 同名の既存サンドボックスを再利用する前に、一覧から主ワークスペースを取得する。
+  sandboxes=$(sbx ls --json) || exit 1
+  workspace=$(jq -er --arg name "$SANDBOX_NAME" '
+    map(select(.name == $name))
+    | if length == 0 then "" else .[0].workspaces[0] // error("作業先が不明") end
+  ' <<< "$sandboxes") || exit 1
+
+  if [[ -n "$workspace" ]]; then
+    # シンボリックリンクを解決した実パスで、現在のプロジェクトと既存の作業先を比較する。
+    current=$(pwd -P)
+    existing=$(cd -- "$workspace" && pwd -P) || exit 1
+    # 別の作業先なら、サンドボックスへの認証設定や接続に進む前に停止する。
+    [[ "$existing" == "$current" ]] || {
+      printf '同名のサンドボックスは別の作業先を使用中です: %s\n' "$existing" >&2
+      exit 1
+    }
+  fi
 fi
 
 # GHCR の設定
