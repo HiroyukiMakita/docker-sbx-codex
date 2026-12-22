@@ -12,6 +12,15 @@ endif
 ##############################################################################################################################
 
 envfile = .env
+
+# .env を読み込む前に betterleaks で検査し、失敗した場合だけ診断を表示して落とす
+env_scan_failed := $(shell \
+	out=$$(IS_SKIP_INIT=1 script -q -e -c 'stty -onlcr && devbox run -- betterleaks dir --no-banner --redact=100 "$(envfile)"' /dev/null 2>&1) \
+	|| { printf '%s' "$$out" | perl -0777 -pe 's/\R(?=(?:\s|\e\[[0-9;]*m)*\z)//g; $$_ .= "\n"' >&2; printf 'yes'; })
+ifneq ($(env_scan_failed),)
+$(error $(envfile) の秘密情報検査に失敗しました)
+endif
+
 include $(envfile)
 
 ##############################################################################################################################
