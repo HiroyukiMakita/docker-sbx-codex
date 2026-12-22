@@ -1,0 +1,40 @@
+name: Gitleaks Scan
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    # このジョブは、プルリクエストまたはデフォルトブランチへの push の場合にのみ実行される。（main と master の差異を吸収するため）
+    if: github.event_name == 'pull_request' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          # コミット全履歴を走査するので深さ無制限で取る
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          # https://github.com/gitleaks/gitleaks/releases から拾った
+          # gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz の SHA256。
+          # GITLEAKS_VERSION を上げたら一緒に更新する。
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          ARCHIVE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$ARCHIVE" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${ARCHIVE}"
+          echo "${GITLEAKS_SHA256}  ${ARCHIVE}" | sha256sum -c -
+          sudo tar -xz -C /usr/local/bin -f "$ARCHIVE" gitleaks
+          rm -f "$ARCHIVE"
+          gitleaks version
+
+      - name: Run gitleaks (full history scan)
+        run: gitleaks detect --source . --redact --verbose --exit-code 1
