@@ -68,7 +68,18 @@ publish-sbx:
 	@IS_SKIP_INIT=1 devbox run -- ./shell/setup_host_ghcr.sh
 	@# REPO_OWNER に大文字が入ってたりすると「repository name must be lowercase」エラーが出るので小文字を使う
 	@# サンドボックスイメージを GHCR にプッシュする
-	@docker push "$(SBX_IMAGE_NAME_LOWER)"
+	@# GHCR への初回公開時に push が denied で失敗することがあるため、5秒後に一度だけ再試行する
+	@# 進捗はそのまま表示し、初回の標準エラーだけを変数に受け取る
+	@exec 3>&1; \
+	status=0; \
+	err=$$(docker push "$(SBX_IMAGE_NAME_LOWER)" 2>&1 >&3) || status=$$?; \
+	[ -z "$$err" ] || printf '%s\n' "$$err" >&2; \
+	if [ "$$status" -ne 0 ] && printf '%s\n' "$$err" | grep -Fxq 'error from registry: denied'; then \
+		echo "GHCR が公開を拒否したため、5秒後に一度だけ再試行します。" >&2; \
+		sleep 5 && docker push "$(SBX_IMAGE_NAME_LOWER)"; \
+	else \
+		exit "$$status"; \
+	fi
 	@echo "公開したパッケージは、「Connect Repository」ボタンでリポジトリに紐づけできます: \033[34m$(shell echo "https://github.com/users/$(REPO_OWNER)/packages/container/package/$(SANDBOX_NAME)")\033[0m"
 
 # 管理者が初回のロックファイルを作成する。
