@@ -7,7 +7,7 @@
           {
             "type": "command",
             "statusMessage": "外部 MCP への送信内容を検査中",
-            "command": "root=$(git rev-parse --show-toplevel) && python3 \"$root/shell/check_tinyfish_input.py\"",
+            "command": "root=$(git rev-parse --show-toplevel) && python3 \"$root/shell/check_mcp_input.py\"",
             "timeout": 10,
             "onFailure": "block"
           }
