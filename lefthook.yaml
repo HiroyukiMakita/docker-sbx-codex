@@ -6,4 +6,4 @@ pre-commit:
       # --pre-commit：コミット前に gitleaks を実行する
       # --staged：ステージングされたファイルに対して gitleaks を実行する
       # --redact：出力結果をマスクする
-      run: IS_SKIP_INIT=1 devbox run -- betterleaks git --pre-commit --staged . --redact
+      run: IS_SKIP_INIT=1 devbox run -- betterleaks git --pre-commit --staged --config .betterleaks.toml --redact .
