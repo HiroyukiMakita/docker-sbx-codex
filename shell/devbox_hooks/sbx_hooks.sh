@@ -8,4 +8,4 @@ if ! "$DEVBOX_PROJECT_ROOT/shell/devbox_hooks/sbx_hooks/setup_codex_plugins.sh";
 fi
 
 # Python の依存関係は従来どおり、同期に失敗してもシェルから修復できるようにする。
-uv sync || echo 'Python の依存関係の同期に失敗しました。' >&2
+uv sync --locked || echo 'Python の依存関係の同期に失敗しました。' >&2
