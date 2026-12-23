@@ -1,4 +1,4 @@
-"""Check TinyFish tool arguments locally before Codex sends them."""
+"""Codex が TinyFish に送信する前に、ツールの引数をローカルで検査する。"""
 
 import json
 import re
@@ -22,7 +22,7 @@ def deny(message):
 
 
 def argument_text(value):
-    """Scan decoded JSON and each string separately for anchored rules."""
+    """文字列の先頭や末尾に一致するルールでも検知できるように、各文字列を取り出す。"""
     if isinstance(value, str):
         yield value
     elif isinstance(value, list):
@@ -35,7 +35,7 @@ def argument_text(value):
 
 
 def detection_summary(report):
-    """Extract distinct rule IDs from the redacted scanner report."""
+    """マスク済みの検査結果から重複を除いたルール ID を取り出す。"""
     try:
         findings = json.loads(report)
     except ValueError:
