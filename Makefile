@@ -80,7 +80,8 @@ publish-sbx:
 	else \
 		exit "$$status"; \
 	fi
-	@echo "公開したパッケージは、「Connect Repository」ボタンでリポジトリに紐づけできます: \033[34m$(shell echo "https://github.com/users/$(REPO_OWNER)/packages/container/package/$(SANDBOX_NAME)")\033[0m"
+	@owner=$$(IS_SKIP_INIT=1 devbox run -- gh repo view --json owner --jq '.owner.login') && \
+	printf '公開したパッケージは、「Connect Repository」ボタンでリポジトリに紐づけできます: \033[34mhttps://github.com/users/%s/packages/container/package/%s\033[0m\n' "$$owner" "$(SANDBOX_NAME)"
 
 # 管理者が初回のロックファイルを作成する。
 install-skills:
