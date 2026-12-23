@@ -8,14 +8,25 @@ $(error ホスト側で Devbox を開いていないターミナルから make �
 endif
 
 ##############################################################################################################################
+# OS 判定
+##############################################################################################################################
+
+host_os := $(shell uname -s)
+
+##############################################################################################################################
 # 環境変数ファイルの読み込み
 ##############################################################################################################################
 
 envfile = .env
+env_scan_command = devbox run -- betterleaks dir --no-banner --redact=100 "$(envfile)"
+
+# Linux では擬似端末で色を維持し、script -e で検査の終了コードを受け取る。
+env_scan_with_pty = script -q -e -c 'stty -onlcr && $(env_scan_command)' /dev/null
+env_scan = $(if $(filter Linux,$(host_os)),$(env_scan_with_pty),$(env_scan_command))
 
 # .env を読み込む前に betterleaks で検査し、失敗した場合だけ診断を表示して落とす
 env_scan_failed := $(shell \
-	out=$$(IS_SKIP_INIT=1 script -q -e -c 'stty -onlcr && devbox run -- betterleaks dir --no-banner --redact=100 "$(envfile)"' /dev/null 2>&1) \
+	out=$$(IS_SKIP_INIT=1 $(env_scan) 2>&1) \
 	|| { printf '%s' "$$out" | perl -0777 -pe 's/\R(?=(?:\s|\e\[[0-9;]*m)*\z)//g; $$_ .= "\n"' >&2; printf 'yes'; })
 ifneq ($(env_scan_failed),)
 $(error $(envfile) の秘密情報検査に失敗しました)
