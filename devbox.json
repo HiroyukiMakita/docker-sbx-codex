@@ -86,6 +86,9 @@
       ],
       "exec-sbx": [
         "sbx exec -it \"$SANDBOX_NAME\" devbox shell"
+      ],
+      "exec-sbx-codex": [
+        "sbx exec -it \"$SANDBOX_NAME\" devbox run -- codex"
       ]
     }
   }

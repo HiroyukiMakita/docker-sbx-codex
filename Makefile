@@ -97,8 +97,9 @@ install-skills-from-lock:
 	@test -s skills-lock.json || { echo "チームで共有する skills-lock.json がありません。管理者は make install-skills を実行してください。" >&2; exit 1; }
 	@IS_SKIP_INIT=1 devbox run -- skills install --frozen-lockfile --agent codex
 
-# ロックがあればホストでスキルの差分を復元してから、サンドボックス内の devbox shell を開く。
-exec-sbx:
+# スキルを復元し、履歴の保存先を用意してから、同名の Devbox スクリプトを実行する。
+exec-sbx \
+exec-sbx-codex:
 	@if [ -f skills-lock.json ]; then $(MAKE) install-skills-from-lock; fi
 	@mkdir -p "$(CODEX_SESSION_STORE)"
-	@devbox run exec-sbx
+	@devbox run $@
