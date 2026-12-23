@@ -1,0 +1,4 @@
+{
+  // 拡張機能が自動で devbox shell を起動するのを無効化する
+  "devbox.autoShellOnTerminal": false
+}
