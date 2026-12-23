@@ -2,11 +2,11 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "^mcp__mcp_gateway__",
+        "matcher": "^mcp__(mcp_gateway|context7)__",
         "hooks": [
           {
             "type": "command",
-            "statusMessage": "TinyFish の送信内容を検査中",
+            "statusMessage": "外部 MCP への送信内容を検査中",
             "command": "root=$(git rev-parse --show-toplevel) && python3 \"$root/shell/check_tinyfish_input.py\"",
             "timeout": 10,
             "onFailure": "block"
