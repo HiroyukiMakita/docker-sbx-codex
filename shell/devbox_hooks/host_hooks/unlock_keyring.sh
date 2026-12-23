@@ -18,18 +18,47 @@
 set +x
 set -euo pipefail
 
-keyring_state() {
-  gdbus call --session --timeout 5 \
-    --dest org.freedesktop.secrets \
-    --object-path /org/freedesktop/secrets/collection/login \
-    --method org.freedesktop.DBus.Properties.Get \
-    org.freedesktop.Secret.Collection Locked
+host_os=$(uname -s)
+
+keyring_is_locked() {
+  case "$host_os" in
+    Linux)
+      local state
+      state=$(gdbus call --session --timeout 5 \
+        --dest org.freedesktop.secrets \
+        --object-path /org/freedesktop/secrets/collection/login \
+        --method org.freedesktop.DBus.Properties.Get \
+        org.freedesktop.Secret.Collection Locked) || return 1
+      [[ "$state" == '(<true>,)' ]]
+      ;;
+    Darwin) return 1 ;; # TODO: キーチェーンのロック判定
+    *) return 1 ;;
+  esac
 }
 
-# ロック中の場合だけ解除する。キーリングがない場合などは sbx の標準処理に任せる。
-if [[ "$(keyring_state 2>/dev/null)" == '(<true>,)' ]]; then
+request_unlock() {
+  case "$host_os" in
+    Linux)
+      # 入力方法は Secret Service に任せる。
+      timeout 50s uv run --no-project --no-config --with secretstorage==3.3.3 python - >/dev/null 2>&1 <<'PYTHON' &
+from secretstorage import Collection, dbus_init
+
+Collection(dbus_init(), "/org/freedesktop/secrets/collection/login").unlock()
+PYTHON
+      ;;
+    Darwin) : ;; # TODO: キーチェーンの解除要求
+  esac
+}
+
+# ロック状態を確認できない場合は sbx の標準処理に任せる。
+if keyring_is_locked 2>/dev/null; then
+  if [[ -t 0 && -t 1 ]]; then
+    # 起動処理が固まらないよう、解除要求だけ出して完了は待たない。
+    request_unlock
+  fi
+
   printf '%s\n' \
     'ホストの login キーリングがロックされています。' \
-    '端末のキーリング管理画面で「ログイン」を解除し、make exec-sbx を再実行してください。' >&2
+    'ホストで「ログイン」キーリングを解除してから再実行してください。' >&2
   exit 1
 fi
