@@ -57,6 +57,7 @@ build-sbx:
 	@# REPO_OWNER に大文字が入ってたりすると「repository name must be lowercase」エラーが出るので小文字を使う
 	@echo "org.opencontainers.image.source=https://github.com/$(REPO_OWNER)/$(REPO_NAME)"
 	@docker build \
+		--no-cache \
 		--label "org.opencontainers.image.source=https://github.com/$(REPO_OWNER)/$(REPO_NAME)" \
 		-t $(SBX_IMAGE_NAME_LOWER) \
 		.
