@@ -45,6 +45,9 @@ enabled = true
 enabled = true
 
 [mcp_servers.mcp-gateway]
+url = "http://mcp-gateway.docker.internal/mcp"
+http_headers = { Authorization = "Bearer proxy-managed" }
+
 enabled_tools = [
     # TinyFish
     "fetch_content",
