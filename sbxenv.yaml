@@ -36,6 +36,10 @@ additionalWorkspaces:
   # AI エージェントに悪意を持って不正に書き換えられると意図せず実行してしまう危険性があるものは読み取り専用にする
   - path: ./shell
     readOnly: true
+  - path: ./.codex/config.toml
+    readOnly: true
+  - path: ./.codex/hooks.json
+    readOnly: true
   - path: ./Makefile
     readOnly: true
   - path: ./devbox.json
@@ -43,6 +47,8 @@ additionalWorkspaces:
   - path: ./devbox.lock
     readOnly: true
   - path: ./skills-lock.json
+    readOnly: true
+  - path: ./.agents/plugins/marketplace.json
     readOnly: true
   - path: ./sbx-kits
     readOnly: true
