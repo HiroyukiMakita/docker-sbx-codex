@@ -11,6 +11,10 @@ args:
     required: true
   SBX_HTTPS_PORT:
     required: true
+  SBX_HTTP_HOST_IP:
+    required: true
+  SBX_HTTPS_HOST_IP:
+    required: true
 
 # サンドボックス名は sbx create の引数で指定するため、ここでは指定しない
 # name: ${{ env.args.SANDBOX_NAME }}
@@ -60,14 +64,17 @@ mounts:
 env:
   # サンドボックス環境であることを示すフラグ
   IN_SANDBOX: "1"
+  # # サンドボックス内でのローカル通信はプロキシを通さない
+  # NO_PROXY: "localhost,127.0.0.1,::1,gateway.docker.internal,0.0.0.0"
+  # no_proxy: "localhost,127.0.0.1,::1,gateway.docker.internal,0.0.0.0"
 
 ports:
   # サンドボックス内で立てた HTTP および HTTPS サーバーにホストからアクセスする場合こんな感じ
   - sandbox: 80
     host: ${{ env.args.SBX_HTTP_PORT }}
     protocol: tcp
-    hostIP: 0.0.0.0
+    hostIP: ${{ env.args.SBX_HTTP_HOST_IP }}
   - sandbox: 443
     host: ${{ env.args.SBX_HTTPS_PORT }}
     protocol: tcp
-    hostIP: 0.0.0.0
+    hostIP: ${{ env.args.SBX_HTTPS_HOST_IP }}
